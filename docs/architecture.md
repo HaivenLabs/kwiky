@@ -25,7 +25,7 @@ scripts                  Local bootstrap, dev, backend, and contract checks
 - The creator screen owns temporary anonymous editor state.
 - UI components should render state and raise events; payload rules belong in `@qurl/qr-core`.
 - Web-only behavior, such as browser downloads, belongs behind small helpers like `apps/web/src/lib/qr-export.ts`.
-- Slice 1 and 2 currently support anonymous static QR creation with SVG/PNG downloads and a local fallback when the backend is not reachable.
+- Slice 1 and 2 currently support anonymous static QR creation with backend preview/export and basic local fallbacks when the backend is not reachable.
 
 ## QR Core
 
@@ -38,11 +38,13 @@ scripts                  Local bootstrap, dev, backend, and contract checks
 ## Backend
 
 - `backend/internal/httpapi` owns HTTP transport, routing, CORS, request decoding, and response writing.
-- `backend/internal/qrflow` owns server-side direct URL preview/export behavior.
-- Current backend preview/export endpoints are URL-oriented:
+- `backend/internal/qrflow` owns server-side static QR preview/export behavior.
+- Current backend preview/export endpoints accept the generic project config:
+  - `POST /api/v1/qr/preview`
+  - `POST /api/v1/qr/export`
+- Direct URL compatibility routes remain available for URL-only payloads:
   - `POST /api/v1/direct-url/preview`
   - `POST /api/v1/direct-url/export`
-- Non-URL static QR types currently render/export locally in the web app. Add generic API endpoints only when the contract is updated first.
 
 ## Contracts
 

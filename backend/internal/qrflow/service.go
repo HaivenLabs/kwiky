@@ -192,7 +192,12 @@ func (s *Service) Export(req ProjectConfig) (ExportResponse, error) {
 			Bytes:         bytes,
 		}, nil
 	case FormatEPS:
-		bytes, err := renderAdvancedEPS(bc, req.Design)
+		svgBytes, err := renderAdvancedSVG(bc, req.Design, size)
+		if err != nil {
+			return ExportResponse{}, err
+		}
+
+		epsBytes, err := renderEPSFromSVG(svgBytes)
 		if err != nil {
 			return ExportResponse{}, err
 		}
@@ -203,7 +208,7 @@ func (s *Service) Export(req ProjectConfig) (ExportResponse, error) {
 			Format:        format,
 			MimeType:      "application/postscript",
 			Filename:      filename,
-			Bytes:         bytes,
+			Bytes:         epsBytes,
 		}, nil
 	default:
 		return ExportResponse{}, fmt.Errorf("%w %q", ErrUnsupportedFormat, format)

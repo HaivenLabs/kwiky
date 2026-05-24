@@ -95,7 +95,7 @@ scripts                  Local bootstrap, dev, and check helpers
 
 The current architecture is a modular monolith: shared TypeScript product/domain packages plus a small Go API boundary. The repo should stay boring here until Slice 1 is proven.
 
-Architecture reference for humans and coding agents: [`docs/architecture-reference.md`](docs/architecture-reference.md).
+Architecture reference for humans and coding agents: [`docs/architecture.md`](docs/architecture.md).
 
 ---
 
@@ -161,8 +161,9 @@ Then open:
 
 - Web app: `http://localhost:3000`
 - Backend health: `http://localhost:8080/healthz`
-- Backend preview API: `POST http://localhost:8080/api/v1/direct-url/preview`
-- Backend export API: `POST http://localhost:8080/api/v1/direct-url/export`
+- Backend preview API: `POST http://localhost:8080/api/v1/qr/preview`
+- Backend export API: `POST http://localhost:8080/api/v1/qr/export`
+- Direct URL compatibility API: `POST http://localhost:8080/api/v1/direct-url/preview` and `POST http://localhost:8080/api/v1/direct-url/export`
 
 If the web app and API are on different origins, set `EXPO_PUBLIC_QURL_API_BASE_URL` to the API base URL before building the web image or starting the web app.
 
@@ -179,6 +180,6 @@ Versioned product APIs live under `/api/v1`. The OpenAPI contract uses `/api/v1`
 ## Build order
 
 1. Foundation Fix: README, CI, contracts, `qr-core`, and direct URL tests
-2. Slice 1: URL input validation, direct payload generation, real preview, PNG/SVG export
-3. Local Runtime: devcontainer, Dockerfile.dev, docker-compose, and clean dev/check scripts
+2. Slice 1: URL input validation, direct payload generation, real preview, and export
+3. Local Runtime: devcontainer, Docker Compose, and clean dev/check scripts
 4. Deployment/IaC: only after the product invariant and clean local runtime are in place

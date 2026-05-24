@@ -3,6 +3,7 @@ services:
     build:
       context: .
       dockerfile: backend/Dockerfile
+      target: production
     environment:
       QURL_LISTEN_ADDR: :8080
     ports:

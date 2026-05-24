@@ -16,7 +16,8 @@ This directory contains the Go backend skeleton for qurl.
 - Versioned payloads, config blobs, and contracts must carry an explicit schema version field.
 - Breaking API changes require a new major HTTP version path such as `/api/v2`.
 - Operational endpoints like `/healthz` may exist alongside versioned API routes for infrastructure checks.
-- The first slice exposes direct URL preview and export routes at `/api/v1/direct-url/preview` and `/api/v1/direct-url/export`.
+- Generic QR preview and export routes live at `/api/v1/qr/preview` and `/api/v1/qr/export`.
+- Direct URL compatibility routes remain available at `/api/v1/direct-url/preview` and `/api/v1/direct-url/export`.
 
 ## Startup contract
 

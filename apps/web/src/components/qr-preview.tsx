@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { createElement, useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from "react-native";
 
 import {
@@ -49,6 +49,35 @@ type QrPreviewProps = {
   payload: QrPayloadConfigV1 | null;
   design?: Partial<QrDesignConfigV1>;
 };
+
+function PrintIcon() {
+  const common = {
+    fill: "none",
+    stroke: "currentColor",
+    strokeLinecap: "round",
+    strokeLinejoin: "round",
+    strokeWidth: 2,
+  };
+
+  return createElement(
+    "svg",
+    {
+      "aria-hidden": true,
+      focusable: false,
+      height: 20,
+      style: { color: palette.surface },
+      viewBox: "0 0 24 24",
+      width: 20,
+    },
+    createElement("polyline", { key: "paper", ...common, points: "6 9 6 2 18 2 18 9" }),
+    createElement("path", {
+      key: "body",
+      ...common,
+      d: "M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2",
+    }),
+    createElement("rect", { key: "tray", ...common, height: 8, width: 12, x: 6, y: 14 }),
+  );
+}
 
 export function QrPreview({ payload, design }: QrPreviewProps) {
   const [isDownloading, setIsDownloading] = useState(false);
@@ -250,6 +279,7 @@ export function QrPreview({ payload, design }: QrPreviewProps) {
           ))}
 
           <Pressable
+            accessibilityLabel="Print QR code"
             disabled={!canDownload}
             onPress={() => {
               const url = backendPreviewDataUrl || "";
@@ -268,22 +298,7 @@ export function QrPreview({ payload, design }: QrPreviewProps) {
               pressed && canDownload && styles.buttonPressed,
             ]}
           >
-            <Text style={styles.printIcon}>
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <polyline points="6 9 6 2 18 2 18 9"></polyline>
-                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
-                <rect x="6" y="14" width="12" height="8"></rect>
-              </svg>
-            </Text>
+            <PrintIcon />
           </Pressable>
         </View>
 
@@ -454,9 +469,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: 32,
     height: 32,
-  },
-  printIcon: {
-    color: palette.surface,
   },
   downloadButtonDisabled: {
     opacity: 0.55,

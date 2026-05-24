@@ -2,6 +2,7 @@ package qrflow
 
 import (
 	"bytes"
+	"context"
 	"embed"
 	"fmt"
 	"image"
@@ -10,8 +11,12 @@ import (
 	"image/jpeg"
 	"image/png"
 	"math"
+	"os"
+	"os/exec"
+	"path/filepath"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/boombuler/barcode"
 )
@@ -1053,40 +1058,40 @@ func renderAdvancedPNG(bc barcode.Barcode, design DesignConfig, targetPixelSize 
 	return buf.Bytes(), nil
 }
 
-// renderAdvancedEPS generates a basic EPS (PostScript) file for the QR code
-func renderAdvancedEPS(bc barcode.Barcode, design DesignConfig) ([]byte, error) {
-	bounds := bc.Bounds()
-	mods := bounds.Dx()
-	quiet := design.QuietZoneModules
-	if quiet <= 0 {
-		quiet = 4
+func renderEPSFromSVG(svg []byte) ([]byte, error) {
+	tempDir, err := os.MkdirTemp("", "qurl-export-*")
+	if err != nil {
+		return nil, err
+	}
+	defer os.RemoveAll(tempDir)
+
+	inputPath := filepath.Join(tempDir, "input.svg")
+	outputPath := filepath.Join(tempDir, "output.eps")
+
+	if err := os.WriteFile(inputPath, svg, 0600); err != nil {
+		return nil, err
 	}
 
-	canvasMods := mods + (quiet * 2)
-	fgColor, _ := parseHexColor(design.ForegroundColor)
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
 
-	var buf strings.Builder
-	buf.WriteString("%!PS-Adobe-3.0 EPSF-3.0\n")
-	buf.WriteString(fmt.Sprintf("%%%%BoundingBox: 0 0 %d %d\n", canvasMods, canvasMods))
-	buf.WriteString("%%%%LanguageLevel: 2\n")
-	buf.WriteString("%%%%Pages: 1\n")
-	buf.WriteString("%%%%EndComments\n\n")
+	cmd := exec.CommandContext(
+		ctx,
+		"inkscape",
+		inputPath,
+		"--export-type=eps",
+		"--export-filename="+outputPath,
+	)
 
-	// Set color
-	buf.WriteString(fmt.Sprintf("%.3f %.3f %.3f setrgbcolor\n", float64(fgColor.R)/255, float64(fgColor.G)/255, float64(fgColor.B)/255))
-
-	for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
-		for x := bounds.Min.X; x < bounds.Max.X; x++ {
-			if isDark(bc.At(x, y)) {
-				// In PostScript, (0,0) is bottom-left. We map (x,y) accordingly.
-				// (x+quiet, canvasMods - (y+quiet+1))
-				buf.WriteString(fmt.Sprintf("%d %d 1 1 rectfill\n", x+quiet, canvasMods-(y+quiet+1)))
-			}
+	output, err := cmd.CombinedOutput()
+	if err != nil {
+		if ctxErr := ctx.Err(); ctxErr != nil {
+			return nil, fmt.Errorf("eps export timed out: %w", ctxErr)
 		}
+		return nil, fmt.Errorf("eps export failed: %w: %s", err, strings.TrimSpace(string(output)))
 	}
 
-	buf.WriteString("%%EOF\n")
-	return []byte(buf.String()), nil
+	return os.ReadFile(outputPath)
 }
 
 func isDark(c color.Color) bool {

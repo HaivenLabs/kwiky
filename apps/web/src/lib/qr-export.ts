@@ -76,6 +76,13 @@ export async function resolveQrDownloadArtifact(
   const projectConfig = buildProjectConfig(payload, format, design);
   const exportUrl = resolvePreviewUrl(EXPORT_PATH);
 
+  // Bitmap exports use the SVG response so they match server-rendered designs.
+  const fetchFormat = format === "png" || format === "jpg" ? "svg" : format;
+  const fetchConfig = {
+    ...projectConfig,
+    export: { ...projectConfig.export, format: fetchFormat },
+  };
+
   if (exportUrl) {
     try {
       const response = await fetch(exportUrl, {
@@ -83,22 +90,22 @@ export async function resolveQrDownloadArtifact(
         headers: {
           "Content-Type": "application/json",
           Accept:
-            format === "png"
-              ? "image/png"
-              : format === "jpg"
-                ? "image/jpeg"
-                : format === "svg"
-                  ? "image/svg+xml"
-                  : "application/postscript",
+            fetchFormat === "svg"
+              ? "image/svg+xml"
+              : fetchFormat === "eps"
+                ? "application/postscript"
+                : "application/octet-stream",
         },
-        body: JSON.stringify(projectConfig),
+        body: JSON.stringify(fetchConfig),
       });
 
       if (response.ok) {
-        const content =
-          format === "png" || format === "jpg"
-            ? await blobToDataUrl(await response.blob())
-            : await response.text();
+        let content = await response.text();
+
+        if (fetchFormat === "svg" && (format === "png" || format === "jpg")) {
+          content = await convertSvgToDataUrl(content, format, projectConfig.export.pixelSize);
+        }
+
         if (content.length > 0) {
           return {
             fileName: `${projectConfig.export.fileName}.${format}`,
@@ -116,11 +123,11 @@ export async function resolveQrDownloadArtifact(
         }
       }
     } catch {
-      // Local fallback below keeps the export action usable offline or before the API is ready.
+      // Fall through to local export paths when the API is unavailable.
     }
   }
 
-  // Local fallbacks for offline/unreachable backend
+  // Basic local fallbacks for offline use.
   if (format === "png") {
     return {
       fileName: `${projectConfig.export.fileName}.png`,
@@ -130,6 +137,16 @@ export async function resolveQrDownloadArtifact(
         payload,
         projectConfig.design.errorCorrectionLevel,
       ),
+    };
+  }
+
+  if (format === "jpg") {
+    const svg = createQrSvgFromPayload(payload, projectConfig.design.errorCorrectionLevel);
+    return {
+      fileName: `${projectConfig.export.fileName}.jpg`,
+      mimeType: "image/jpeg",
+      source: "local",
+      content: await convertSvgToDataUrl(svg, "jpg", projectConfig.export.pixelSize),
     };
   }
 
@@ -145,11 +162,54 @@ export async function resolveQrDownloadArtifact(
   throw new Error(`Format ${format} requires a backend connection.`);
 }
 
+async function convertSvgToDataUrl(
+  svg: string,
+  format: "png" | "jpg",
+  size: number,
+): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const svgBlob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+    const url = URL.createObjectURL(svgBlob);
+
+    img.onload = () => {
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          reject(new Error("Could not get canvas context"));
+          return;
+        }
+
+        if (format === "jpg") {
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, size, size);
+        }
+
+        ctx.drawImage(img, 0, 0, size, size);
+        resolve(canvas.toDataURL(format === "png" ? "image/png" : "image/jpeg", 0.92));
+      } catch (error) {
+        reject(error);
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    };
+
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("Failed to load SVG for conversion"));
+    };
+
+    img.src = url;
+  });
+}
+
 export function triggerDownload({ fileName, mimeType, content }: QrDownloadArtifact): void {
-  const blob =
-    content.startsWith("data:")
-      ? dataUrlToBlob(content)
-      : new Blob([content], { type: mimeType });
+  const blob = content.startsWith("data:")
+    ? dataUrlToBlob(content)
+    : new Blob([content], { type: mimeType });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
 
@@ -159,15 +219,6 @@ export function triggerDownload({ fileName, mimeType, content }: QrDownloadArtif
   link.click();
 
   window.setTimeout(() => URL.revokeObjectURL(url), 0);
-}
-
-function blobToDataUrl(blob: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.addEventListener("load", () => resolve(String(reader.result)));
-    reader.addEventListener("error", () => reject(reader.error));
-    reader.readAsDataURL(blob);
-  });
 }
 
 function dataUrlToBlob(dataUrl: string): Blob {

@@ -711,26 +711,26 @@ This is the product’s core free experience. It must be fast, trustworthy, and 
 
 ## Epic Delivery Status
 
-| Story                                             | Code        | Review       | Human      | Evidence                                                                 |
-| ------------------------------------------------- | ----------- | ------------ | ---------- | ------------------------------------------------------------------------ |
-| 1.1: Start a QR code without login                | CODED       | NOT_REVIEWED | TESTING    | anonymous creator and login-free download path shipped                   |
-| 1.2: Create a direct URL QR code                  | CODED       | NOT_REVIEWED | TESTING    | direct URL validation, live preview, and export path wired               |
-| 1.3: Support common static QR payload types       | NOT_STARTED | NOT_REVIEWED | NOT_TESTED | none                                                                     |
-| 1.4: Live QR preview                              | CODED       | NOT_REVIEWED | TESTING    | live preview updates from the typed URL with backend fallback            |
-| 1.5: Choose QR error correction level             | NOT_STARTED | NOT_REVIEWED | NOT_TESTED | none                                                                     |
-| 1.6: Customize foreground and background colors   | NOT_STARTED | NOT_REVIEWED | NOT_TESTED | none                                                                     |
-| 1.7: Support transparent background               | NOT_STARTED | NOT_REVIEWED | NOT_TESTED | none                                                                     |
-| 1.8: Customize QR module/dot style                | NOT_STARTED | NOT_REVIEWED | NOT_TESTED | none                                                                     |
-| 1.9: Customize finder/marker shapes               | NOT_STARTED | NOT_REVIEWED | NOT_TESTED | none                                                                     |
-| 1.10: Add a logo to the QR code                   | NOT_STARTED | NOT_REVIEWED | NOT_TESTED | none                                                                     |
-| 1.11: Add stickers, frames, and CTA text          | NOT_STARTED | NOT_REVIEWED | NOT_TESTED | none                                                                     |
-| 1.12: Choose overall QR shape treatment           | NOT_STARTED | NOT_REVIEWED | NOT_TESTED | none                                                                     |
-| 1.13: Download QR code files                      | IN_PROGRESS | NOT_REVIEWED | TESTING    | SVG download/export wired through the Go API; PNG/JPG/EPS remain pending |
-| 1.14: Print-readiness controls                    | NOT_STARTED | NOT_REVIEWED | NOT_TESTED | none                                                                     |
-| 1.15: Scannability validation                     | NOT_STARTED | NOT_REVIEWED | NOT_TESTED | none                                                                     |
-| 1.16: Reset, duplicate, and clear design controls | NOT_STARTED | NOT_REVIEWED | NOT_TESTED | none                                                                     |
-| 1.17: Anonymous session persistence               | NOT_STARTED | NOT_REVIEWED | NOT_TESTED | none                                                                     |
-| 1.18: Free-to-account handoff                     | NOT_STARTED | NOT_REVIEWED | NOT_TESTED | none                                                                     |
+| Story                                             | Code        | Review       | Human      | Evidence                                                                   |
+| ------------------------------------------------- | ----------- | ------------ | ---------- | -------------------------------------------------------------------------- |
+| 1.1: Start a QR code without login                | CODED       | NOT_REVIEWED | TESTING    | anonymous creator and login-free download path shipped                     |
+| 1.2: Create a direct URL QR code                  | CODED       | NOT_REVIEWED | TESTING    | direct URL validation, live preview, and export path wired                 |
+| 1.3: Support common static QR payload types       | NOT_STARTED | NOT_REVIEWED | NOT_TESTED | none                                                                       |
+| 1.4: Live QR preview                              | CODED       | NOT_REVIEWED | TESTING    | live preview updates from the typed URL with backend fallback              |
+| 1.5: Choose QR error correction level             | IN_PROGRESS | NOT_REVIEWED | TESTING    | error-correction control wired through preview/export config               |
+| 1.6: Customize foreground and background colors   | IN_PROGRESS | NOT_REVIEWED | TESTING    | foreground/background controls wired to design config and preview          |
+| 1.7: Support transparent background               | IN_PROGRESS | NOT_REVIEWED | TESTING    | transparent toggle wired; format-specific behavior still needs review      |
+| 1.8: Customize QR module/dot style                | IN_PROGRESS | NOT_REVIEWED | TESTING    | module styles selectable and rendered in preview/export                    |
+| 1.9: Customize finder/marker shapes               | IN_PROGRESS | NOT_REVIEWED | TESTING    | global/custom marker controls wired with renderer coverage                 |
+| 1.10: Add a logo to the QR code                   | IN_PROGRESS | NOT_REVIEWED | TESTING    | preset/uploaded logo flow wired for SVG; raster limitations remain         |
+| 1.11: Add stickers, frames, and CTA text          | IN_PROGRESS | NOT_REVIEWED | TESTING    | frame/sticker selection wired; CTA text remains pending                    |
+| 1.12: Choose overall QR shape treatment           | IN_PROGRESS | NOT_REVIEWED | TESTING    | shape treatment is partially covered by module, marker, and frame controls |
+| 1.13: Download QR code files                      | IN_PROGRESS | NOT_REVIEWED | TESTING    | PNG/JPG/SVG flow wired; EPS uses Inkscape-backed backend export            |
+| 1.14: Print-readiness controls                    | NOT_STARTED | NOT_REVIEWED | NOT_TESTED | none                                                                       |
+| 1.15: Scannability validation                     | NOT_STARTED | NOT_REVIEWED | NOT_TESTED | none                                                                       |
+| 1.16: Reset, duplicate, and clear design controls | NOT_STARTED | NOT_REVIEWED | NOT_TESTED | none                                                                       |
+| 1.17: Anonymous session persistence               | NOT_STARTED | NOT_REVIEWED | NOT_TESTED | none                                                                       |
+| 1.18: Free-to-account handoff                     | NOT_STARTED | NOT_REVIEWED | NOT_TESTED | none                                                                       |
 
 ## Product Intent
 
@@ -787,7 +787,7 @@ Acceptance criteria:
 
 ### Story 1.4: Live QR preview
 
-Lifecycle: Code=IN_PROGRESS | Review=NOT_REVIEWED | Human=TESTING | Evidence=SVG download/export wired through the Go API; PNG/JPG/EPS remain pending
+Lifecycle: Code=CODED | Review=NOT_REVIEWED | Human=TESTING | Evidence=live preview updates from typed payloads with backend fallback
 
 As a visitor, I want the QR code preview to update as I edit content and design options so that I can see what I am creating before downloading it.
 
@@ -801,7 +801,7 @@ Acceptance criteria:
 
 ### Story 1.5: Choose QR error correction level
 
-Lifecycle: Code=NOT_STARTED | Review=NOT_REVIEWED | Human=NOT_TESTED | Evidence=none
+Lifecycle: Code=IN_PROGRESS | Review=NOT_REVIEWED | Human=TESTING | Evidence=error-correction control wired through preview/export config
 
 As a visitor, I want to choose the QR error correction level so that I can balance scan reliability, data density, and visual customization.
 
@@ -815,7 +815,7 @@ Acceptance criteria:
 
 ### Story 1.6: Customize foreground and background colors
 
-Lifecycle: Code=NOT_STARTED | Review=NOT_REVIEWED | Human=NOT_TESTED | Evidence=none
+Lifecycle: Code=IN_PROGRESS | Review=NOT_REVIEWED | Human=TESTING | Evidence=foreground/background controls wired to design config and preview
 
 As a visitor, I want to customize QR foreground and background colors so that the QR code matches my brand or design.
 
@@ -831,7 +831,7 @@ Acceptance criteria:
 
 ### Story 1.7: Support transparent background
 
-Lifecycle: Code=NOT_STARTED | Review=NOT_REVIEWED | Human=NOT_TESTED | Evidence=none
+Lifecycle: Code=IN_PROGRESS | Review=NOT_REVIEWED | Human=TESTING | Evidence=transparent toggle wired; format-specific behavior still needs review
 
 As a visitor, I want to download a QR code with a transparent background so that I can place it cleanly on designed materials.
 
@@ -845,7 +845,7 @@ Acceptance criteria:
 
 ### Story 1.8: Customize QR module/dot style
 
-Lifecycle: Code=NOT_STARTED | Review=NOT_REVIEWED | Human=NOT_TESTED | Evidence=none
+Lifecycle: Code=IN_PROGRESS | Review=NOT_REVIEWED | Human=TESTING | Evidence=module styles selectable and rendered in preview/export
 
 As a visitor, I want to customize the shape of the QR code modules/dots so that the code looks more distinctive.
 
@@ -860,7 +860,7 @@ Acceptance criteria:
 
 ### Story 1.9: Customize finder/marker shapes
 
-Lifecycle: Code=NOT_STARTED | Review=NOT_REVIEWED | Human=NOT_TESTED | Evidence=none
+Lifecycle: Code=IN_PROGRESS | Review=NOT_REVIEWED | Human=TESTING | Evidence=global/custom marker controls wired with renderer coverage
 
 As a visitor, I want to customize the large QR corner markers so that the QR code has a more branded look.
 
@@ -876,7 +876,7 @@ Acceptance criteria:
 
 ### Story 1.10: Add a logo to the QR code
 
-Lifecycle: Code=NOT_STARTED | Review=NOT_REVIEWED | Human=NOT_TESTED | Evidence=none
+Lifecycle: Code=IN_PROGRESS | Review=NOT_REVIEWED | Human=TESTING | Evidence=preset/uploaded logo flow wired for SVG; raster limitations remain
 
 As a visitor, I want to add a logo to the center of the QR code so that the code is branded and recognizable.
 
@@ -893,7 +893,7 @@ Acceptance criteria:
 
 ### Story 1.11: Add stickers, frames, and CTA text
 
-Lifecycle: Code=NOT_STARTED | Review=NOT_REVIEWED | Human=NOT_TESTED | Evidence=none
+Lifecycle: Code=IN_PROGRESS | Review=NOT_REVIEWED | Human=TESTING | Evidence=frame/sticker selection wired; CTA text remains pending
 
 As a visitor, I want to add a frame or sticker with optional CTA text so that the QR code is more noticeable and action-oriented.
 
@@ -909,7 +909,7 @@ Acceptance criteria:
 
 ### Story 1.12: Choose overall QR shape treatment
 
-Lifecycle: Code=NOT_STARTED | Review=NOT_REVIEWED | Human=NOT_TESTED | Evidence=none
+Lifecycle: Code=IN_PROGRESS | Review=NOT_REVIEWED | Human=TESTING | Evidence=shape treatment is partially covered by module, marker, and frame controls
 
 As a visitor, I want to apply overall shape treatments so that the QR code can better fit campaign artwork or brand assets.
 
@@ -924,7 +924,7 @@ Acceptance criteria:
 
 ### Story 1.13: Download QR code files
 
-Lifecycle: Code=NOT_STARTED | Review=NOT_REVIEWED | Human=NOT_TESTED | Evidence=none
+Lifecycle: Code=IN_PROGRESS | Review=NOT_REVIEWED | Human=TESTING | Evidence=PNG/JPG/SVG flow wired; EPS uses Inkscape-backed backend export
 
 As a visitor, I want to download my QR code in common formats so that I can use it across print and digital materials.
 
