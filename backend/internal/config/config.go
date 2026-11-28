@@ -3,7 +3,7 @@ package config
 import (
 	"os"
 
-	"qurl/backend/internal/version"
+	"github.com/haivenlabs/qurl/backend/internal/version"
 )
 
 const (

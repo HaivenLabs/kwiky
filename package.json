@@ -1,32 +1,38 @@
 {
   "name": "qurl",
   "private": true,
-  "packageManager": "pnpm@9.15.4",
+  "packageManager": "pnpm@11.22.0",
   "type": "module",
   "engines": {
-    "node": ">=22.0.0",
-    "pnpm": ">=9.0.0"
+    "node": ">=22.23.2 <23",
+    "pnpm": "11.22.0"
   },
   "scripts": {
     "bootstrap": "corepack enable && pnpm install",
     "build:web": "pnpm --filter @qurl/web run build",
     "build:backend": "node ./scripts/build-backend.mjs",
-    "check": "pnpm run lint && pnpm run test && pnpm run typecheck && pnpm run format:check && pnpm run check:contracts && pnpm run check:backend",
+    "check": "pnpm run lint && pnpm run test && pnpm run typecheck && pnpm run format:check && pnpm run check:contracts && pnpm run check:tokens && pnpm run check:backend",
     "check:backend": "node ./scripts/check-backend.mjs",
     "check:contracts": "node ./scripts/check-contracts.mjs",
-    "dev": "pnpm run dev:docker",
+    "check:tokens": "node ./scripts/check-design-tokens.mjs",
+    "dev": "pnpm run dev:tls && pnpm run dev:docker",
     "dev:backend": "node ./scripts/dev-backend.mjs",
     "dev:docker": "docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build",
     "dev:docker:prod": "docker compose up --build",
     "dev:local": "pnpm run dev:web",
+    "dev:tls": "powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/ensure-dev-tls.ps1",
     "dev:web": "pnpm --filter @qurl/web dev",
     "docker:down": "docker compose down",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint . --max-warnings 0",
     "lint:fix": "eslint . --fix",
-    "test": "vitest run",
-    "typecheck": "pnpm -r --if-present typecheck"
+    "test": "vitest run packages && node --test scripts/supply-chain-patches.test.mjs scripts/fleet-toolchain.test.mjs scripts/validate-contracts.test.mjs scripts/web-product-attr.test.mjs",
+    "audit:dependencies": "pnpm audit --audit-level=high",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "haiven:sync": "haiven sync",
+    "haiven:check": "node .haiven/bin/haiven.js check",
+    "haiven:doctor": "haiven doctor"
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",
@@ -35,6 +41,6 @@
     "prettier": "^3.0.0",
     "typescript": "^5.0.0",
     "typescript-eslint": "^8.0.0",
-    "vitest": "^3.0.0"
+    "vitest": "^3.2.7"
   }
 }

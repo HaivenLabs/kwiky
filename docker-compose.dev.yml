@@ -1,7 +1,7 @@
 # Dev override: hot-reload for the Go backend via Air.
 # Usage: docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
 services:
-  backend:
+  api:
     build:
       context: .
       dockerfile: backend/Dockerfile

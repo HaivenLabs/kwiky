@@ -1,13 +1,5 @@
 export type QrPayloadKind =
-  | "url"
-  | "text"
-  | "email"
-  | "phone"
-  | "sms"
-  | "wifi"
-  | "vcard"
-  | "location"
-  | "crypto-address";
+  "url" | "text" | "email" | "phone" | "sms" | "wifi" | "vcard" | "location" | "crypto-address";
 
 export type UrlPayload = {
   destinationUrl: string;

@@ -9,6 +9,7 @@ export default tseslint.config(
       "**/dist/**",
       "**/build/**",
       "**/.cache/**",
+      "**/.haiven/**",
       "**/.turbo/**",
       "**/.expo/**",
       "**/.expo-shared/**",

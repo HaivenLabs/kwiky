@@ -7,7 +7,7 @@ import (
 	"os/signal"
 	"syscall"
 
-	"qurl/backend/internal/bootstrap"
+	"github.com/haivenlabs/qurl/backend/internal/bootstrap"
 )
 
 func main() {

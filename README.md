@@ -2,7 +2,7 @@
 
 **QR codes for people who do not want weird redirects, ransom analytics, or ugly little checkerboards.**
 
-qurl is an open-source QR code creation platform for generating beautiful, reliable, production-ready QR codes. The MVP focuses on free, no-login QR creation with direct destination encoding, strong design customization, print-ready exports, optional accounts, and saved QR project management.
+qurl is an open-source QR code creation platform for generating beautiful, reliable, production-ready QR codes. The current web studio uses an account-backed QR creation flow with direct destination encoding, strong design customization, print-ready exports, optional accounts, and saved QR project management.
 
 The core promise is simple:
 
@@ -14,17 +14,21 @@ No tracking unless the user explicitly chooses it.
 
 ---
 
+## Current web routes
+
+The Docker web origin serves qurl marketing at `/`, qurl-branded Passage registration and login at `/register` and `/login`, and the signed-in QR studio at `/product`. The legacy `/products/qurl/` marketing mount remains available. The QR payload remains a direct destination even though the studio now requires an account.
+
 ## Why qurl exists
 
 Most QR code generators look free until the moment you need the file, the analytics, the edit button, or the truth about where the QR code actually points.
 
 qurl is different:
 
-- Free users can create and download QR codes without logging in.
+- Signed-in users can create and download QR codes without a paid plan.
 - Direct QR codes point directly to the destination the user enters.
 - QR designs can be customized with colors, logos, dots, markers, frames, and templates.
 - Production exports should be clean, predictable, and scannable.
-- Accounts are optional and useful, not forced.
+- Passage provides sign-in for the qurl web studio.
 - Tracking is explicit, not sneaky.
 - The product is open source and built to be understandable by humans and coding agents.
 
@@ -36,7 +40,7 @@ The MVP is focused on the free creator experience first.
 
 Included in MVP:
 
-1. Anonymous static QR code creation and download
+1. Account-backed static QR code creation and download
 2. Account creation, saved QR codes, favorites, and project management
 3. Advanced design studio, brand kits, templates, and reusable styles
 4. QR code types and scan destinations
@@ -60,7 +64,7 @@ Post-MVP:
 
 qurl should be built in vertical slices, not vague layers of unfinished infrastructure.
 
-1. Anonymous direct URL QR creation
+1. Signed-in direct URL QR creation
 2. QR type registry and static payload types
 3. Core design studio
 4. Export production hardening
@@ -87,6 +91,7 @@ The first implementation package for that invariant is `@qurl/qr-core`.
 ```text
 apps/web                 Expo web app
 backend                  Go API boundary
+infra/azure              Terraform for Azure Container Apps deployment
 packages/contracts       JSON Schema and OpenAPI contracts
 packages/qr-core         Shared TypeScript QR payload domain core
 packages/ui              Shared UI tokens
@@ -104,8 +109,8 @@ Architecture reference for humans and coding agents: [`docs/architecture.md`](do
 Prerequisites:
 
 - Node.js 22+
-- pnpm 9.15.4 via Corepack
-- Go 1.22+
+- pnpm 11.22.0 via Corepack
+- Go 1.26
 - PowerShell 7+ for contract scripts on non-Windows systems
 
 Bootstrap:
@@ -114,6 +119,24 @@ Bootstrap:
 corepack enable
 pnpm install
 ```
+
+### Dependency supply-chain policy
+
+This workspace treats dependency installation as a security boundary. pnpm 11
+enforces a one-day release-age delay, blocks exotic transitive sources, rejects
+lockfile trust downgrades, and runs lifecycle scripts only for the explicit
+`allowBuilds` list in `pnpm-workspace.yaml`. Do not bypass these settings with
+`--ignore-scripts`, an unlocked install, or a second package manager. Any new
+native build script must be reviewed and added to the allowlist deliberately.
+
+The Metro dependency graph currently requires `image-size@1.2.1`. No upstream
+release fixes GHSA-w3rx-r6r6-pgpr or GHSA-5p2g-fcmc-qvqq, so qurl carries the
+minimal backport in `patches/image-size@1.2.1.patch`. Bounded regression tests
+prove malformed ICNS, HEIF, and JXL box lengths cannot block the event loop.
+The audit ignores apply only to those two patched advisories. Owner: qurl
+maintainers. Expiry: 2026-12-31. Remove the patch and ignores as soon as Expo's
+Metro graph consumes a fixed upstream release; CI must fail if the regression
+tests or patch stop applying.
 
 Run the Docker local runtime:
 
@@ -159,13 +182,17 @@ docker compose up --build
 
 Then open:
 
-- Web app: `http://localhost:3000`
-- Backend health: `http://localhost:8080/healthz`
-- Backend preview API: `POST http://localhost:8080/api/v1/qr/preview`
-- Backend export API: `POST http://localhost:8080/api/v1/qr/export`
-- Direct URL compatibility API: `POST http://localhost:8080/api/v1/direct-url/preview` and `POST http://localhost:8080/api/v1/direct-url/export`
+- Web app: `https://localhost:3000`
+- App health through the web origin: `https://localhost:3000/healthz`
+- Preview API through the web origin: `POST https://localhost:3000/api/v1/qr/preview`
+- Export API through the web origin: `POST https://localhost:3000/api/v1/qr/export`
+- Direct URL compatibility API through the web origin: `POST https://localhost:3000/api/v1/direct-url/preview` and `POST https://localhost:3000/api/v1/direct-url/export`
 
-If the web app and API are on different origins, set `EXPO_PUBLIC_QURL_API_BASE_URL` to the API base URL before building the web image or starting the web app.
+The Docker web container terminates local HTTPS on `3000`, then proxies `/api/*` and `/healthz` to the backend service internally. The backend is still published at `http://localhost:8080` for direct debugging, but the browser app should use the same `https://localhost:3000` origin by default. If the web app and API are intentionally deployed on different public origins, set `EXPO_PUBLIC_QURL_API_BASE_URL` to the API base URL before building the web app.
+
+For Azure, use the Terraform stack in `infra/azure`. It deploys one public Azure Container Apps web ingress, keeps the backend app internal to the same Container Apps environment, and sets `QURL_API_UPSTREAM` on the web container to `http://<backend-container-app-name>`. Azure terminates public TLS at ingress; the cloud web container listens on port `80`, while the local-only Compose override mounts the HTTPS nginx template and dev certificates.
+
+Deployment details: [`infra/azure/README.md`](infra/azure/README.md).
 
 ---
 

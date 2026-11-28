@@ -1,0 +1,31 @@
+{
+  "product": "qurl",
+  "haivenVersion": 1,
+  "docsSource": "--source override",
+  "source": "D:\\dev\\HaivenLabs\\haiven",
+  "enabledAgents": {
+    "codex": true
+  },
+  "options": {
+    "hooks": {
+      "policy": true
+    },
+    "skills": {
+      "policy": true
+    },
+    "plugins": {}
+  },
+  "clientArchitecture": {
+    "mode": "multi-surface",
+    "webStack": "react",
+    "mobileStack": "expo-react-native",
+    "mobileStrategy": "progressive-native",
+    "surfaces": {
+      "web": "active",
+      "ios": "planned",
+      "android": "planned"
+    },
+    "exception": null
+  },
+  "policyVersion": "1.7.0"
+}

@@ -1,12 +1,16 @@
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { Platform } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 import { palette } from "@qurl/ui";
 
 export default function RootLayout() {
   return (
-    <GestureHandlerRootView style={{ flex: 1, backgroundColor: palette.canvas }}>
+    <GestureHandlerRootView
+      {...(Platform.OS === "web" ? { "data-haiven-product": "qurl" } : {})}
+      style={{ flex: 1, backgroundColor: palette.canvas }}
+    >
       <StatusBar style="dark" />
       <Stack
         screenOptions={{
@@ -14,7 +18,7 @@ export default function RootLayout() {
           contentStyle: { backgroundColor: palette.canvas },
         }}
       >
-        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="product" />
       </Stack>
     </GestureHandlerRootView>
   );

@@ -16,6 +16,7 @@ backend                  Go HTTP API boundary and server-side QR preview/export
 packages/contracts       OpenAPI and JSON Schema contracts
 packages/qr-core         Shared QR payload, registry, validation, rendering helpers
 packages/ui              Shared UI tokens
+infra/azure              Terraform Azure Container Apps deployment
 scripts                  Local bootstrap, dev, backend, and contract checks
 ```
 
@@ -26,6 +27,8 @@ scripts                  Local bootstrap, dev, backend, and contract checks
 - UI components should render state and raise events; payload rules belong in `@qurl/qr-core`.
 - Web-only behavior, such as browser downloads, belongs behind small helpers like `apps/web/src/lib/qr-export.ts`.
 - Slice 1 and 2 currently support anonymous static QR creation with backend preview/export and basic local fallbacks when the backend is not reachable.
+- Browser API calls default to the same HTTPS web origin. The web container terminates local HTTPS, proxies `/api/*` and `/healthz` to the backend via `QURL_API_UPSTREAM`, and keeps local Docker and cloud deployments on one public origin.
+- Azure deployment uses Terraform in `infra/azure`: Azure Container Apps public ingress for the web container, internal ingress for the backend, ACR for images, managed identity for image pulls, and GitHub OIDC for CI/CD auth.
 
 ## QR Core
 
@@ -45,6 +48,7 @@ scripts                  Local bootstrap, dev, backend, and contract checks
 - Direct URL compatibility routes remain available for URL-only payloads:
   - `POST /api/v1/direct-url/preview`
   - `POST /api/v1/direct-url/export`
+- In production-like deployments, expose the web/proxy ingress publicly and keep the backend private to the container environment. Direct backend port publishing is a local debugging convenience, not a browser dependency.
 
 ## Contracts
 
@@ -55,6 +59,18 @@ scripts                  Local bootstrap, dev, backend, and contract checks
 - Payload, design, export, project, and registry schemas must stay versioned.
 
 ## Testing And Checks
+
+Dependency installation is a security boundary. The workspace uses pnpm 11
+with a one-day release-age gate, strict trust downgrade checks, exotic-source
+blocking, and an explicit lifecycle-build allowlist in `pnpm-workspace.yaml`.
+Keep these controls enabled in local and CI installs; do not use unlocked or
+script-bypassing installs.
+
+`image-size@1.2.1` is patched locally for the two upstream infinite-loop
+advisories that have no fixed release. `scripts/supply-chain-patches.test.mjs`
+runs the malformed-input parsers in bounded child processes so a regression
+fails instead of hanging CI. The patch, two exact audit ignores, owner, and
+2026-12-31 expiry are documented in the root README.
 
 Use targeted checks while developing, then run the root checks before handoff.
 

@@ -1,0 +1,160 @@
+name: Deploy Azure
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/deploy-azure.yml"
+      - "apps/**"
+      - "backend/**"
+      - "infra/azure/**"
+      - "packages/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: azure-production
+  cancel-in-progress: false
+
+env:
+  IMAGE_TAG: ${{ github.sha }}
+  TF_IN_AUTOMATION: true
+  TF_VAR_deployer_principal_id: ${{ secrets.AZURE_CLIENT_OBJECT_ID }}
+  TF_VAR_environment_name: ${{ vars.QURL_ENVIRONMENT_NAME || 'prod' }}
+  TF_VAR_location: ${{ vars.AZURE_LOCATION || 'eastus2' }}
+  TF_VAR_project_name: ${{ vars.QURL_PROJECT_NAME || 'qurl' }}
+  TF_WORKING_DIR: infra/azure
+
+jobs:
+  deploy:
+    name: Deploy to Azure Container Apps
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Azure login
+        uses: azure/login@8216e11d8cd9b42fe925c852af8e76311ff067ac # v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd # v3
+        with:
+          terraform_version: 1.9.8
+          terraform_wrapper: false
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+
+      - name: Terraform format check
+        run: terraform -chdir="$TF_WORKING_DIR" fmt -check -recursive
+
+      - name: Terraform init
+        run: |
+          terraform -chdir="$TF_WORKING_DIR" init \
+            -backend-config="resource_group_name=${{ vars.AZURE_TF_STATE_RESOURCE_GROUP }}" \
+            -backend-config="storage_account_name=${{ vars.AZURE_TF_STATE_STORAGE_ACCOUNT }}" \
+            -backend-config="container_name=${{ vars.AZURE_TF_STATE_CONTAINER }}" \
+            -backend-config="key=${{ vars.AZURE_TF_STATE_KEY || 'qurl-prod.tfstate' }}"
+
+      - name: Terraform validate
+        run: terraform -chdir="$TF_WORKING_DIR" validate
+
+      - name: Ensure core Azure resources
+        id: core
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          acr_name="$(terraform -chdir="$TF_WORKING_DIR" output -raw acr_name 2>/dev/null || true)"
+          acr_login_server="$(terraform -chdir="$TF_WORKING_DIR" output -raw acr_login_server 2>/dev/null || true)"
+
+          if [ -z "$acr_name" ] || [ -z "$acr_login_server" ]; then
+            terraform -chdir="$TF_WORKING_DIR" apply -auto-approve -var="deploy_apps=false"
+            acr_name="$(terraform -chdir="$TF_WORKING_DIR" output -raw acr_name)"
+            acr_login_server="$(terraform -chdir="$TF_WORKING_DIR" output -raw acr_login_server)"
+          fi
+
+          echo "acr_name=$acr_name" >> "$GITHUB_OUTPUT"
+          echo "acr_login_server=$acr_login_server" >> "$GITHUB_OUTPUT"
+
+      - name: Log in to Azure Container Registry
+        run: az acr login --name "${{ steps.core.outputs.acr_name }}"
+
+      - name: Build and push backend image
+        run: |
+          docker buildx build \
+            --platform linux/amd64 \
+            --provenance=mode=max \
+            --sbom=true \
+            --file backend/Dockerfile \
+            --target production \
+            --tag "${{ steps.core.outputs.acr_login_server }}/qurl-backend:${IMAGE_TAG}" \
+            --push \
+            .
+
+      - name: Build and push web image
+        run: |
+          docker buildx build \
+            --platform linux/amd64 \
+            --provenance=mode=max \
+            --sbom=true \
+            --file apps/web/Dockerfile \
+            --tag "${{ steps.core.outputs.acr_login_server }}/qurl-web:${IMAGE_TAG}" \
+            --push \
+            .
+
+      - name: Deploy Container Apps
+        run: |
+          terraform -chdir="$TF_WORKING_DIR" apply -auto-approve \
+            -var="deploy_apps=true" \
+            -var="backend_image=${{ steps.core.outputs.acr_login_server }}/qurl-backend:${IMAGE_TAG}" \
+            -var="web_image=${{ steps.core.outputs.acr_login_server }}/qurl-web:${IMAGE_TAG}"
+
+      - name: Smoke test deployed app
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          web_url="$(terraform -chdir="$TF_WORKING_DIR" output -raw web_url)"
+          echo "Smoke testing ${web_url}"
+
+          curl --fail --silent --show-error --retry 12 --retry-delay 10 "${web_url}/healthz" >/dev/null
+
+          cat >/tmp/qurl-preview.json <<'JSON'
+          {
+            "schemaVersion": "qurl.qr-project-config.v1",
+            "payload": {
+              "schemaVersion": "qurl.qr-payload-config.v1",
+              "kind": "url",
+              "payload": {
+                "destinationUrl": "https://example.com/preview"
+              }
+            },
+            "export": {
+              "schemaVersion": "qurl.qr-export-config.v1",
+              "format": "svg",
+              "pixelSize": 320,
+              "fileName": "qurl-qr"
+            }
+          }
+          JSON
+
+          curl --fail --silent --show-error --retry 12 --retry-delay 10 \
+            --header "content-type: application/json" \
+            --data @/tmp/qurl-preview.json \
+            "${web_url}/api/v1/qr/preview" >/dev/null

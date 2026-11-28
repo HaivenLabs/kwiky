@@ -4,8 +4,10 @@ build/
 node_modules/
 pnpm-lock.yaml
 .turbo/
+.haiven/
 .expo/
 .expo-shared/
 apps/web/expo-env.d.ts
 web-build/
 docs/references/
+packages/design-tokens/

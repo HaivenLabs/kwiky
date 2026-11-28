@@ -1,0 +1,12 @@
+project_name     = "qurl"
+environment_name = "prod"
+location         = "eastus2"
+
+# The deploy workflow sets these to the ACR images tagged with the Git SHA.
+# For local manual app deploys, set them after pushing images to ACR.
+web_image     = "myregistry.azurecr.io/qurl-web:replace-me"
+backend_image = "myregistry.azurecr.io/qurl-backend:replace-me"
+
+tags = {
+  owner = "haivenlabs"
+}

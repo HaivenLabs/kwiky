@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"qurl/backend/internal/config"
-	"qurl/backend/internal/version"
+	"github.com/haivenlabs/qurl/backend/internal/config"
+	"github.com/haivenlabs/qurl/backend/internal/version"
 )
 
 func TestHealthHandlerUsesVersionedContract(t *testing.T) {

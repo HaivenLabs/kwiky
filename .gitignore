@@ -22,6 +22,8 @@ pnpm-debug.log*
 # Build outputs and caches
 dist/
 build/
+apps/marketing/out/
+apps/marketing/.next/
 coverage/
 .cache/
 backend/tmp/
@@ -31,6 +33,14 @@ web-build/
 .expo-shared/
 *.tsbuildinfo
 .eslintcache
+
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+*.tfplan
 
 # Environment files
 .env

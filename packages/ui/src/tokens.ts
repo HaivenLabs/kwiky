@@ -1,16 +1,20 @@
+import tokenData from "@haiven/design-tokens/tokens.json" with { type: "json" };
+
+const raisedSurface = "#ffffff";
+
 export const palette = {
-  canvas: "#f3efe7",
-  surface: "#fffdf9",
-  panel: "#f7f3ec",
-  ink: "#142127",
-  muted: "#5c676d",
-  border: "#d9d1c7",
-  borderStrong: "#b7aca0",
-  accent: "#0f766e",
-  accentSoft: "#d8eeeb",
-  highlight: "#e0a83f",
-  success: "#2f855a",
-  danger: "#b45309",
+  canvas: tokenData.color.paper,
+  surface: raisedSurface,
+  panel: tokenData.color.bone,
+  ink: tokenData.color.pineStrong,
+  muted: tokenData.color.muted,
+  border: tokenData.color.line,
+  borderStrong: tokenData.product.qurl.accent,
+  accent: tokenData.product.qurl.accent,
+  accentSoft: tokenData.product.qurl.accentSoft,
+  highlight: tokenData.color.ember,
+  success: tokenData.color.success,
+  danger: tokenData.color.danger,
 };
 
 export const spacing = {

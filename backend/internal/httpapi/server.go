@@ -8,9 +8,9 @@ import (
 	"net/http"
 	"time"
 
-	"qurl/backend/internal/config"
-	"qurl/backend/internal/qrflow"
-	"qurl/backend/internal/version"
+	"github.com/haivenlabs/qurl/backend/internal/config"
+	"github.com/haivenlabs/qurl/backend/internal/qrflow"
+	"github.com/haivenlabs/qurl/backend/internal/version"
 )
 
 type Server struct {

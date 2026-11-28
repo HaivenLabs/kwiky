@@ -8,6 +8,8 @@ import {
   type QrProjectConfigV1,
 } from "@qurl/qr-core";
 
+import { resolveApiUrl } from "./api-base-url";
+
 const EXPORT_PATH = "/api/v1/qr/export";
 
 export type QrExportSource = "backend" | "local";
@@ -18,37 +20,6 @@ export type QrDownloadArtifact = {
   source: QrExportSource;
   content: string;
 };
-
-function getApiBaseUrl(): string | null {
-  const configured = process.env.EXPO_PUBLIC_QURL_API_BASE_URL?.trim();
-  if (configured && configured.length > 0) {
-    return configured;
-  }
-
-  if (typeof window !== "undefined" && window.location.origin) {
-    const { hostname, protocol, port } = window.location;
-    if ((hostname === "localhost" || hostname === "127.0.0.1") && port !== "8080") {
-      return `${protocol}//${hostname}:8080`;
-    }
-
-    return window.location.origin;
-  }
-
-  return null;
-}
-
-function resolvePreviewUrl(path: string): string | null {
-  const baseUrl = getApiBaseUrl();
-  if (!baseUrl) {
-    return null;
-  }
-
-  try {
-    return new URL(path, baseUrl).toString();
-  } catch {
-    return null;
-  }
-}
 
 export type QrExportFormat = "svg" | "png" | "jpg" | "eps";
 
@@ -74,7 +45,7 @@ export async function resolveQrDownloadArtifact(
   design?: Partial<QrDesignConfigV1>,
 ): Promise<QrDownloadArtifact> {
   const projectConfig = buildProjectConfig(payload, format, design);
-  const exportUrl = resolvePreviewUrl(EXPORT_PATH);
+  const exportUrl = resolveApiUrl(EXPORT_PATH);
 
   // Bitmap exports use the SVG response so they match server-rendered designs.
   const fetchFormat = format === "png" || format === "jpg" ? "svg" : format;

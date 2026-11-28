@@ -7,8 +7,8 @@ import (
 	"net/http"
 	"time"
 
-	"qurl/backend/internal/config"
-	"qurl/backend/internal/httpapi"
+	"github.com/haivenlabs/qurl/backend/internal/config"
+	"github.com/haivenlabs/qurl/backend/internal/httpapi"
 )
 
 func Run(ctx context.Context) error {

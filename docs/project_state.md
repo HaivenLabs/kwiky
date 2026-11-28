@@ -46,7 +46,7 @@ Frontend:
 - TypeScript
 - Expo Router
 - Web app lives in `apps/web`
-- Root package manager is pnpm
+- Root package manager is pnpm 11.22.0 (Node.js 22+)
 - Docker web build exports static web assets through nginx
 
 Shared:

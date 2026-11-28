@@ -1,0 +1,12 @@
+/* Quiet product-shell treatment; marketing retains the full vector field. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: url("/products/qurl/images/hex-fabric-field.svg") center top / cover no-repeat;
+  opacity: .11;
+  mix-blend-mode: multiply;
+  mask-image: linear-gradient(currentColor, transparent 46%);
+}

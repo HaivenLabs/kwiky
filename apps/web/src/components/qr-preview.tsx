@@ -10,40 +10,10 @@ import {
 } from "@qurl/qr-core";
 import { palette, radii, spacing } from "@qurl/ui";
 
+import { resolveApiUrl } from "../lib/api-base-url";
 import { resolveQrDownloadArtifact, triggerDownload, type QrExportFormat } from "../lib/qr-export";
 
 const PREVIEW_PATH = "/api/v1/qr/preview";
-
-function getApiBaseUrl(): string | null {
-  const configured = process.env.EXPO_PUBLIC_QURL_API_BASE_URL?.trim();
-  if (configured && configured.length > 0) {
-    return configured;
-  }
-
-  if (typeof window !== "undefined" && window.location.origin) {
-    const { hostname, protocol, port } = window.location;
-    if ((hostname === "localhost" || hostname === "127.0.0.1") && port !== "8080") {
-      return `${protocol}//${hostname}:8080`;
-    }
-
-    return window.location.origin;
-  }
-
-  return null;
-}
-
-function resolvePreviewUrl(path: string): string | null {
-  const baseUrl = getApiBaseUrl();
-  if (!baseUrl) {
-    return null;
-  }
-
-  try {
-    return new URL(path, baseUrl).toString();
-  } catch {
-    return null;
-  }
-}
 
 type QrPreviewProps = {
   payload: QrPayloadConfigV1 | null;
@@ -130,7 +100,7 @@ export function QrPreview({ payload, design }: QrPreviewProps) {
       return;
     }
 
-    const previewUrl = resolvePreviewUrl(PREVIEW_PATH);
+    const previewUrl = resolveApiUrl(PREVIEW_PATH);
     if (!previewUrl) {
       setBackendPreviewDataUrl(null);
       setIsPreviewLoading(false);

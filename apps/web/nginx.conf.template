@@ -1,0 +1,53 @@
+server {
+  listen 80;
+  server_name _;
+
+  root /usr/share/nginx/html;
+  index index.html;
+
+  location = /healthz {
+    proxy_pass ${QURL_API_UPSTREAM};
+    proxy_http_version 1.1;
+  }
+
+  location /api/ {
+    proxy_pass ${QURL_API_UPSTREAM};
+    proxy_http_version 1.1;
+  }
+
+  location = /products/qurl {
+    try_files /products/qurl/index.html =404;
+  }
+
+  location ^~ /products/qurl/ {
+    try_files $uri $uri/ =404;
+  }
+  location = /login { return 302 ${PASSAGE_HOSTED_URL}/login?returnTo=%2Flaunch%2Fqurl&product=qurl; }
+  location = /register { return 302 ${PASSAGE_HOSTED_URL}/register?returnTo=%2Flaunch%2Fqurl&product=qurl; }
+  location = /admin { return 404; }
+  location = /identity/account {
+    proxy_pass ${PASSAGE_API_UPSTREAM}/api/v1/account;
+    proxy_set_header Cookie $http_cookie;
+  }
+  location = /identity/logout {
+    proxy_pass ${PASSAGE_API_UPSTREAM}/api/v1/auth/logout;
+    proxy_set_header Cookie $http_cookie;
+    proxy_set_header X-CSRF-Token $http_x_csrf_token;
+  }
+  location = /_passage_auth {
+    internal;
+    proxy_pass ${PASSAGE_API_UPSTREAM}/api/v1/account;
+    proxy_set_header Cookie $http_cookie;
+    proxy_pass_request_body off;
+    proxy_set_header Content-Length "";
+  }
+  location = /product { auth_request /_passage_auth; error_page 401 =302 /login; try_files /product/index.html =404; }
+  location ^~ /product/ {
+    auth_request /_passage_auth;
+    error_page 401 =302 /login;
+    try_files $uri $uri/ /product/index.html;
+  }
+  location ^~ /_expo/ { auth_request /_passage_auth; error_page 401 =302 /login; try_files $uri =404; }
+  location ^~ /assets/ { auth_request /_passage_auth; error_page 401 =302 /login; try_files $uri =404; }
+  location / { try_files $uri $uri/ /index.html; }
+}

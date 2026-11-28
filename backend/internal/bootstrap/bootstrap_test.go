@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"qurl/backend/internal/config"
-	"qurl/backend/internal/httpapi"
-	"qurl/backend/internal/version"
+	"github.com/haivenlabs/qurl/backend/internal/config"
+	"github.com/haivenlabs/qurl/backend/internal/httpapi"
+	"github.com/haivenlabs/qurl/backend/internal/version"
 )
 
 func TestBootstrapExposesHealthEndpoints(t *testing.T) {
